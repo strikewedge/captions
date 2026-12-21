@@ -94,6 +94,9 @@ button.preset{
 button.preset:hover{border-color:var(--accent); color:var(--accent)}
 button.preset:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 .span2{grid-column:1 / -1}
+.sizer{display:flex; align-items:center; gap:12px}
+.sizer input[type="range"]{flex:1; min-width:0; accent-color:var(--accent); cursor:pointer}
+.sizer output{font-variant-numeric:tabular-nums; font-weight:600; font-size:.9rem; min-width:3.2em; text-align:right}
 #recentGroup[hidden]{display:none}
 
 /* ---------- board ---------- */
@@ -140,7 +143,7 @@ button.preset:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 
 /* A stacked */
 .a .line{
-  font-weight:900; font-size:calc(128 * var(--u)); line-height:.90;
+  font-weight:var(--cap-weight,900); font-size:calc(128 * var(--u) * var(--cap-scale,1)); line-height:.90;
   letter-spacing:-.035em; text-transform:uppercase; color:var(--cap-body);
   text-shadow:0 calc(3 * var(--u)) calc(24 * var(--u)) rgba(0,0,0,.45);
 }
@@ -149,7 +152,7 @@ button.preset:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 /* E stacked, smaller: same face as A, sized so two words sit on one line */
 .e .cap{top:calc(300 * var(--u)); width:calc(900 * var(--u))}
 .e .line{
-  font-weight:900; font-size:calc(100 * var(--u)); line-height:.92;
+  font-weight:var(--cap-weight,900); font-size:calc(100 * var(--u) * var(--cap-scale,1)); line-height:.92;
   letter-spacing:-.035em; text-transform:uppercase; color:var(--cap-body);
   text-shadow:0 calc(3 * var(--u)) calc(22 * var(--u)) rgba(0,0,0,.45);
 }
@@ -158,7 +161,7 @@ button.preset:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 /* F brand toolkit headline: Work Sans Bold, all caps, tracking -50, line spacing 0.9 */
 .f .cap{top:calc(300 * var(--u)); width:calc(860 * var(--u))}
 .f .line{
-  font-weight:700; font-size:calc(120 * var(--u)); line-height:.90;
+  font-weight:var(--cap-weight,700); font-size:calc(120 * var(--u) * var(--cap-scale,1)); line-height:.90;
   letter-spacing:-.05em; text-transform:uppercase; color:var(--cap-body);
   text-shadow:0 calc(3 * var(--u)) calc(24 * var(--u)) rgba(0,0,0,.45);
 }
@@ -172,7 +175,7 @@ button.preset:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 /* B highlight block */
 .b .cap{top:calc(310 * var(--u)); width:calc(800 * var(--u))}
 .b .line{
-  font-weight:900; font-size:calc(118 * var(--u)); line-height:1.18;
+  font-weight:var(--cap-weight,900); font-size:calc(118 * var(--u) * var(--cap-scale,1)); line-height:1.18;
   letter-spacing:-.03em; text-transform:uppercase; color:var(--cap-body);
   text-shadow:0 calc(3 * var(--u)) calc(20 * var(--u)) rgba(0,0,0,.45);
 }
@@ -192,7 +195,7 @@ button.preset:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 }
 .c .rule{width:calc(120 * var(--u)); height:calc(4 * var(--u)); background:var(--cap-accent); margin-bottom:calc(30 * var(--u))}
 .c .line{
-  font-weight:800; font-size:calc(104 * var(--u)); line-height:1.0;
+  font-weight:var(--cap-weight,800); font-size:calc(104 * var(--u) * var(--cap-scale,1)); line-height:1.0;
   letter-spacing:-.028em; color:var(--cap-body);
   text-shadow:0 calc(3 * var(--u)) calc(22 * var(--u)) rgba(0,0,0,.45);
 }
@@ -208,7 +211,7 @@ button.preset:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 }
 .d .cap{top:calc(280 * var(--u)); width:calc(820 * var(--u))}
 .d .line{
-  font-weight:900; font-size:calc(136 * var(--u)); line-height:.88;
+  font-weight:var(--cap-weight,900); font-size:calc(136 * var(--u) * var(--cap-scale,1)); line-height:.88;
   letter-spacing:-.042em; text-transform:uppercase; color:var(--cap-accent);
 }
 .d .hl{color:var(--cap-body)}
@@ -293,6 +296,22 @@ li{margin-bottom:7px}
     <div class="swatches" id="accentStrip"></div>
   </div>
 
+  <div class="group">
+    <label class="mono" for="sizeRange">Text size</label>
+    <div class="sizer">
+      <input type="range" id="sizeRange" min="40" max="120" step="5" value="100">
+      <output id="sizeOut" for="sizeRange">100%</output>
+      <button class="tog" id="sizeReset" type="button">Reset</button>
+    </div>
+    <p class="hint">Slide down to fit a longer caption. 100% is each layout's own size. The pixel size on each card updates as you move it.</p>
+  </div>
+
+  <div class="group">
+    <p class="glabel mono">Thickness</p>
+    <div class="segmented" id="weightStrip"></div>
+    <p class="hint">Layout default keeps each layout's own weight. Pick a lighter one when a long caption feels heavy.</p>
+  </div>
+
   <div class="group span2">
     <p class="glabel mono">Starters</p>
     <div class="strip" id="presetStrip"></div>
@@ -321,7 +340,7 @@ li{margin-bottom:7px}
       <span class="dim mono">1080 &times; 1920 &middot; transparent</span>
     </div>
     <div class="spec">
-      <div class="row"><span class="k">Type</span><span class="v">Work Sans 900, 128 px, <span data-case-label>uppercase</span></span></div>
+      <div class="row"><span class="k">Type</span><span class="v">Work Sans <span data-weight="900">900</span>, <span data-size="128">128</span> px, <span data-case-label>uppercase</span></span></div>
       <div class="row"><span class="k">Metrics</span><span class="v">Line height 0.90 &middot; tracking &minus;3.5%</span></div>
       <div class="row"><span class="k">Colour</span><span class="v" data-colour></span></div>
       <div class="row"><span class="k">Position</span><span class="v"><span data-x>x 72</span> &middot; y 300 &middot; box 760 wide</span></div>
@@ -344,7 +363,7 @@ li{margin-bottom:7px}
       <span class="dim mono">1080 &times; 1920 &middot; transparent</span>
     </div>
     <div class="spec">
-      <div class="row"><span class="k">Type</span><span class="v">Work Sans 900, 118 px, <span data-case-label>uppercase</span></span></div>
+      <div class="row"><span class="k">Type</span><span class="v">Work Sans <span data-weight="900">900</span>, <span data-size="118">118</span> px, <span data-case-label>uppercase</span></span></div>
       <div class="row"><span class="k">Metrics</span><span class="v">Line height 1.18 &middot; tracking &minus;3%</span></div>
       <div class="row"><span class="k">Colour</span><span class="v" data-colour></span></div>
       <div class="row"><span class="k">Block</span><span class="v">Pad 18 side / 12 base &middot; radius 10</span></div>
@@ -368,7 +387,7 @@ li{margin-bottom:7px}
     </div>
     <div class="spec">
       <div class="row"><span class="k">Kicker</span><span class="v">IBM Plex Mono 500, 32 px, tracking +20%</span></div>
-      <div class="row"><span class="k">Type</span><span class="v">Work Sans 800, 104 px, sentence case</span></div>
+      <div class="row"><span class="k">Type</span><span class="v">Work Sans <span data-weight="800">800</span>, <span data-size="104">104</span> px, sentence case</span></div>
       <div class="row"><span class="k">Metrics</span><span class="v">Line height 1.00 &middot; tracking &minus;2.8%</span></div>
       <div class="row"><span class="k">Colour</span><span class="v" data-colour></span></div>
       <div class="row"><span class="k">Position</span><span class="v"><span data-x>x 72</span> &middot; y 292 &middot; box 740 wide</span></div>
@@ -391,7 +410,7 @@ li{margin-bottom:7px}
       <span class="dim mono">1080 &times; 1920 &middot; transparent</span>
     </div>
     <div class="spec">
-      <div class="row"><span class="k">Type</span><span class="v">Work Sans 900, 136 px, <span data-case-label>uppercase</span></span></div>
+      <div class="row"><span class="k">Type</span><span class="v">Work Sans <span data-weight="900">900</span>, <span data-size="136">136</span> px, <span data-case-label>uppercase</span></span></div>
       <div class="row"><span class="k">Metrics</span><span class="v">Line height 0.88 &middot; tracking &minus;4.2%</span></div>
       <div class="row"><span class="k">Colour</span><span class="v" data-colour></span></div>
       <div class="row"><span class="k">Scrim</span><span class="v">#0B2E20 62% to 0%, top 1020 px</span></div>
@@ -414,7 +433,7 @@ li{margin-bottom:7px}
       <span class="dim mono">1080 &times; 1920 &middot; transparent</span>
     </div>
     <div class="spec">
-      <div class="row"><span class="k">Type</span><span class="v">Work Sans 900, 100 px, <span data-case-label>uppercase</span></span></div>
+      <div class="row"><span class="k">Type</span><span class="v">Work Sans <span data-weight="900">900</span>, <span data-size="100">100</span> px, <span data-case-label>uppercase</span></span></div>
       <div class="row"><span class="k">Metrics</span><span class="v">Line height 0.92 &middot; tracking &minus;3.5%</span></div>
       <div class="row"><span class="k">Colour</span><span class="v" data-colour></span></div>
       <div class="row"><span class="k">Position</span><span class="v"><span data-x>x 72</span> &middot; y 300 &middot; box 900 wide</span></div>
@@ -437,7 +456,7 @@ li{margin-bottom:7px}
       <span class="dim mono">1080 &times; 1920 &middot; transparent</span>
     </div>
     <div class="spec">
-      <div class="row"><span class="k">Type</span><span class="v">Work Sans Bold (700), 120 px, <span data-case-label>uppercase</span></span></div>
+      <div class="row"><span class="k">Type</span><span class="v">Work Sans <span data-weight="700">700</span>, <span data-size="120">120</span> px, <span data-case-label>uppercase</span></span></div>
       <div class="row"><span class="k">Metrics</span><span class="v">Line height 0.90 &middot; tracking &minus;5%</span></div>
       <div class="row"><span class="k">Colour</span><span class="v" data-colour></span></div>
       <div class="row"><span class="k">Position</span><span class="v"><span data-x>x 72</span> &middot; y 300 &middot; box 860 wide</span></div>
@@ -528,8 +547,18 @@ li{margin-bottom:7px}
     back:   'turf',
     caps:   true,
     align:  'left',
+    scale:  1,      // multiplier on each layout's own type size
+    weight: 0,      // 0 keeps each layout's own weight
     kicker: 'Impact training'
   };
+  var WEIGHTS = [
+    { v:0,   label:'Layout default' },
+    { v:400, label:'Regular' },
+    { v:600, label:'Semibold' },
+    { v:700, label:'Bold' },
+    { v:800, label:'Extra bold' },
+    { v:900, label:'Black' }
+  ];
 
   // Text sitting on a filled block needs to contrast with it.
   function blockText(hex){
@@ -574,6 +603,15 @@ li{margin-bottom:7px}
     board.dataset.back = state.back;
     board.dataset.caps = state.caps ? 'on' : 'off';
     board.dataset.align = state.align;
+    root.style.setProperty('--cap-scale', String(state.scale));
+    if(state.weight) root.style.setProperty('--cap-weight', String(state.weight));
+    else root.style.removeProperty('--cap-weight');
+    document.querySelectorAll('[data-size]').forEach(function(el){
+      el.textContent = String(Math.round(Number(el.dataset.size) * state.scale));
+    });
+    document.querySelectorAll('[data-weight]').forEach(function(el){
+      el.textContent = String(state.weight || el.dataset.weight);
+    });
     document.querySelectorAll('[data-x]').forEach(function(el){
       el.textContent = state.align === 'centre' ? 'centred' : 'x 72';
     });
@@ -682,6 +720,39 @@ li{margin-bottom:7px}
     state.align = state.align === 'centre' ? 'left' : 'centre';
     centreBtn.setAttribute('aria-pressed', String(state.align === 'centre'));
     applyColours(); save();
+  });
+
+  var sizeRange = document.getElementById('sizeRange');
+  var sizeOut = document.getElementById('sizeOut');
+  function syncSize(){
+    sizeRange.value = String(Math.round(state.scale * 100));
+    sizeOut.textContent = Math.round(state.scale * 100) + '%';
+  }
+  sizeRange.addEventListener('input', function(){
+    state.scale = Number(sizeRange.value) / 100;
+    syncSize(); applyColours(); save();
+  });
+  document.getElementById('sizeReset').addEventListener('click', function(){
+    state.scale = 1;
+    syncSize(); applyColours(); save();
+  });
+
+  var weightStrip = document.getElementById('weightStrip');
+  function syncWeight(){
+    weightStrip.querySelectorAll('.seg').forEach(function(b, i){
+      b.setAttribute('aria-pressed', String(WEIGHTS[i].v === state.weight));
+    });
+  }
+  WEIGHTS.forEach(function(w){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'seg';
+    b.textContent = w.label;
+    b.addEventListener('click', function(){
+      state.weight = w.v;
+      syncWeight(); applyColours(); save();
+    });
+    weightStrip.appendChild(b);
   });
 
   var safeBtn = document.getElementById('safeBtn');
@@ -824,11 +895,13 @@ li{margin-bottom:7px}
       top += spec.rule.h + spec.rule.gap;
     }
 
-    setFont(ctx, spec.family, spec.weight, spec.size, spec.tracking);
+    var size = spec.size * state.scale;
+    var weight = state.weight || spec.weight;
+    setFont(ctx, spec.family, weight, size, spec.tracking);
     var fm = ctx.measureText('Hg');
     var asc = fm.fontBoundingBoxAscent, desc = fm.fontBoundingBoxDescent;
     var capH = ctx.measureText('H').actualBoundingBoxAscent;
-    var lineBox = spec.size * spec.lh;
+    var lineBox = size * spec.lh;
     var half = (lineBox - (asc + desc)) / 2;
     var padX = spec.block ? spec.block.padX : 0;
     var lines = [];
@@ -915,6 +988,8 @@ li{margin-bottom:7px}
     document.fonts.load('900 128px "Work Sans"'),
     document.fonts.load('800 104px "Work Sans"'),
     document.fonts.load('700 120px "Work Sans"'),
+    document.fonts.load('600 120px "Work Sans"'),
+    document.fonts.load('400 120px "Work Sans"'),
     document.fonts.load('500 32px "IBM Plex Mono"')
   ]).catch(function(){ /* fall back to whatever is loaded */ });
 
@@ -1005,6 +1080,8 @@ li{margin-bottom:7px}
     if(data.back) state.back = data.back;
     if(typeof data.caps === 'boolean') state.caps = data.caps;
     if(data.align === 'centre' || data.align === 'left') state.align = data.align;
+    if(typeof data.scale === 'number' && data.scale >= 0.4 && data.scale <= 1.2) state.scale = data.scale;
+    if(typeof data.weight === 'number' && WEIGHTS.some(function(w){ return w.v === data.weight; })) state.weight = data.weight;
     if(data.kicker) state.kicker = data.kicker;
     if(typeof data.headline === 'string' && data.headline) input.value = data.headline;
     if(Array.isArray(data.recent)) recent = data.recent;
@@ -1014,7 +1091,7 @@ li{margin-bottom:7px}
     try {
       localStorage.setItem(KEY, JSON.stringify({
         body: state.body, accent: state.accent, back: state.back,
-        caps: state.caps, align: state.align, kicker: state.kicker, headline: input.value, recent: recent
+        caps: state.caps, align: state.align, scale: state.scale, weight: state.weight, kicker: state.kicker, headline: input.value, recent: recent
       }));
     } catch(e){ /* storage off, the page still works */ }
   }
@@ -1051,6 +1128,8 @@ li{margin-bottom:7px}
   });
   capsBtn.setAttribute('aria-pressed', String(state.caps));
   centreBtn.setAttribute('aria-pressed', String(state.align === 'centre'));
+  syncSize();
+  syncWeight();
   applyColours();
   autoGrow();
   render();
